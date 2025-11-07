@@ -2,6 +2,9 @@
 
 This is a production-ready Docker image for the [Moodle LMS](https://moodle.org), specifically optimized for [Coolify](https://coolify.io). It comes preconfigured with Nginx, supports multiple databases (PostgreSQL/MySQL), and includes all the essential tools for a fully operational Moodle setup.
 
+> [!WARNING]
+> IMPORTANT: This branch only works for Moodle >= 5.1
+
 ## Key Features
 
 ✔️ **Flexible PHP Support:** Select your preferred PHP version using tags (e.g., php8.2, php8.3)
@@ -27,12 +30,12 @@ This is a production-ready Docker image for the [Moodle LMS](https://moodle.org)
 ### 1. Build the image
 
 ```bash
- docker compose build --no-cache --build-arg PHP_VERSION=8.4 --build-arg MOODLE_VERSION=500
+ docker compose build --no-cache --build-arg PHP_VERSION=8.4 --build-arg MOODLE_VERSION=501
 ```
 
 To find which PHP version is supported by the Moodle version, please see [Moodle releases](https://moodledev.io/general/releases).
 
-In this context, the Moodle version value is "500," which is used in [Git branches](https://github.com/moodle/moodle/branches) and refers to Moodle version 5.0.x.
+In this context, the Moodle version value is "501," which is used in [Git branches](https://github.com/moodle/moodle/branches) and refers to Moodle version 5.1.x.
 
 ### 2. See the image generated docker image name
 
@@ -69,7 +72,7 @@ services:
       - 'moodlecode:/var/www/html'
       - 'moodledata:/var/www/html/moodledata'
   db:
-    image: 'postgres:14'
+    image: 'postgres:15'
     container_name: moodle_db
     environment:
       - POSTGRES_DB=moodle
@@ -80,16 +83,6 @@ services:
     restart: unless-stopped
 ```
 
-#### Pull image from the Docker Hub
-
-Suppose you want to use the Docker image right away. You can pull it from the Docker hub:
-
-```yaml
-services:
-  app:
-    image: 'docker.io/meirzadotcom/coolify-moodle:500_latest'
-    ...
-```
 
 Visit the [Docker Hub page](https://hub.docker.com/r/meirzadotcom/coolify-moodle/tags) for more complete tags.
 
