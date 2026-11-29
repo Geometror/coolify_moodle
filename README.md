@@ -30,12 +30,14 @@ This is a production-ready Docker image for the [Moodle LMS](https://moodle.org)
 ### 1. Build the image
 
 ```bash
- docker compose build --no-cache --build-arg PHP_VERSION=8.4 --build-arg MOODLE_VERSION=501
+ docker compose build --no-cache --build-arg PHP_VERSION=8.4 --build-arg MOODLE_VERSION=503
 ```
 
 To find which PHP version is supported by the Moodle version, please see [Moodle releases](https://moodledev.io/general/releases).
 
-In this context, the Moodle version value is "501," which is used in [Git branches](https://github.com/moodle/moodle/branches) and refers to Moodle version 5.1.x.
+In this context, the Moodle version value is "503," which is used in [Git branches](https://github.com/moodle/moodle/branches) and refers to Moodle version 5.3.x.
+
+The image also contains the [Attendance](https://github.com/danmarsden/moodle-mod_attendance) plugin (branch `MOODLE_<version>_STABLE`). Moodle 5.3 requires PHP >= 8.3 and PostgreSQL >= 17.
 
 ### 2. See the image generated docker image name
 
@@ -69,11 +71,9 @@ services:
     depends_on:
       - db
     volumes:
-      - 'moodlecode:/var/www/html'
       - 'moodledata:/var/www/html/moodledata'
   db:
-    image: 'postgres:15'
-    container_name: moodle_db
+    image: 'postgres:17'
     environment:
       - POSTGRES_DB=moodle
       - POSTGRES_USER=$SERVICE_USER_POSTGRES
@@ -83,6 +83,7 @@ services:
     restart: unless-stopped
 ```
 
+The Moodle code is part of the image and deliberately not stored in a volume, so an update only requires a new image tag. Only `moodledata` and the database are persistent.
 
 Visit the [Docker Hub page](https://hub.docker.com/r/meirzadotcom/coolify-moodle/tags) for more complete tags.
 

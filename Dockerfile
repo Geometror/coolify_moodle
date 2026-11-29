@@ -58,11 +58,20 @@ RUN /opt/venv/bin/pip install --no-cache-dir \
 # Copy application files
 WORKDIR /var/www/html
 
-ARG MOODLE_VERSION
+ARG MOODLE_VERSION=503
 RUN wget -O /tmp/moodle.tgz "https://download.moodle.org/download.php/direct/stable${MOODLE_VERSION}/moodle-latest-${MOODLE_VERSION}.tgz" \
     && tar -xzf /tmp/moodle.tgz --strip-components=1 -C /var/www/html \
-    && chown -R www-data:www-data /var/www/html \
+    && test -f /var/www/html/public/version.php \
     && rm /tmp/moodle.tgz
+
+# Additional plugin: Attendance (mod_attendance), branch matching the Moodle version
+ARG ATTENDANCE_BRANCH=MOODLE_${MOODLE_VERSION}_STABLE
+RUN mkdir -p /var/www/html/public/mod/attendance \
+    && wget -O /tmp/attendance.tgz "https://github.com/danmarsden/moodle-mod_attendance/archive/refs/heads/${ATTENDANCE_BRANCH}.tar.gz" \
+    && tar -xzf /tmp/attendance.tgz --strip-components=1 -C /var/www/html/public/mod/attendance \
+    && test -f /var/www/html/public/mod/attendance/version.php \
+    && rm /tmp/attendance.tgz \
+    && chown -R www-data:www-data /var/www/html
 
 # Create moodledata directory inside /var/www/html/ so it can be volume-mounted
 RUN mkdir -p /var/www/html/moodledata && chown -R www-data:www-data /var/www/html/moodledata

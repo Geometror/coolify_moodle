@@ -1,0 +1,38 @@
+# Coolify stack for Moodle 5.3 (migration from an existing 5.1 stack)
+# PHASE A: deploy WITH the "entrypoint" line (app sleeps, nothing gets installed),
+#          then restore the DB dump and copy moodledata, then run admin/cli/upgrade.php.
+# PHASE B: remove the "entrypoint" line and redeploy.
+services:
+  app:
+    image: 'geometror/coolify-moodle:503'
+    entrypoint: ["sleep", "infinity"]   # PHASE A only - remove afterwards!
+    environment:
+      - SERVICE_FQDN_APP
+      - MOODLE_WWWROOT=$SERVICE_FQDN_APP
+      - MOODLE_DB_TYPE=pgsql
+      - MOODLE_DB_HOST=db
+      - MOODLE_DB_PORT=5432
+      - MOODLE_DB_NAME=moodle
+      - MOODLE_DB_USER=$SERVICE_USER_POSTGRES
+      - MOODLE_DB_PASS=$SERVICE_PASSWORD_POSTGRES
+      - MOODLE_ADMIN_USER=admin
+      - MOODLE_ADMIN_PASS=admin
+      - MOODLE_ADMIN_EMAIL=admin@example.com
+      - MOODLE_SUPPORT_EMAIL=support@example.com
+      - MOODLE_FULLNAME=Moodle
+      - MOODLE_SHORTNAME=Moodle
+    depends_on:
+      - db
+    volumes:
+      # No moodlecode volume: the code comes from the image.
+      - 'moodledata:/var/www/html/moodledata'
+  db:
+    image: 'postgres:17'
+    # No container_name, otherwise it clashes with the old "moodle_db"
+    environment:
+      - POSTGRES_DB=moodle
+      - POSTGRES_USER=$SERVICE_USER_POSTGRES
+      - POSTGRES_PASSWORD=$SERVICE_PASSWORD_POSTGRES
+    volumes:
+      - 'db_data:/var/lib/postgresql/data'
+    restart: unless-stopped
